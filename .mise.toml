@@ -1,0 +1,41 @@
+[tools]
+ruby = "4.0.1"
+
+[env]
+BUNDLE_PATH = "vendor/bundle"
+POSTGRES_HOST = "127.0.0.1"
+POSTGRES_PORT = "5432"
+POSTGRES_USER = "postgres"
+POSTGRES_PASSWORD = "postgres"
+
+[tasks."db:up"]
+description = "Start the local Postgres container"
+run = "docker compose up -d db"
+
+[tasks."db:down"]
+description = "Stop the local Postgres container"
+run = "docker compose down"
+
+[tasks.teardown]
+description = "Stop local app infrastructure without deleting persisted data"
+run = "docker compose down"
+
+[tasks.destroy]
+description = "Stop local app infrastructure and delete persisted Postgres data"
+run = "docker compose down --volumes --remove-orphans"
+
+[tasks.setup]
+description = "Install Ruby gems and prepare the local database"
+run = "bundle install && bin/rails db:prepare"
+
+[tasks.test]
+description = "Run the Rails test suite"
+run = "bin/rails test"
+
+[tasks.server]
+description = "Start the Rails server"
+run = "bin/rails server"
+
+[tasks.orchestrator]
+description = "Start the Symphony orchestrator"
+run = "bin/symphony-orchestrator"

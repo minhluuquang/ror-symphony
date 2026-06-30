@@ -1,0 +1,119 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #18212f;
+  background: #f7f8fa;
+}
+
+.dashboard {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.dashboard-band {
+  margin-bottom: 28px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard h1,
+.dashboard h2 {
+  margin: 0 0 12px;
+  letter-spacing: 0;
+}
+
+.dashboard p {
+  margin: 0;
+}
+
+.button {
+  appearance: none;
+  border: 1px solid #1f6feb;
+  border-radius: 6px;
+  background: #1f6feb;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+
+.notice {
+  margin-top: 12px;
+  color: #205a2a;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.metrics span {
+  border: 1px solid #d8dee8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #fff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #d8dee8;
+  table-layout: fixed;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e8ecf2;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  font-size: 13px;
+  color: #526071;
+  background: #f0f3f7;
+}
+
+@media (max-width: 720px) {
+  .dashboard-header {
+    display: block;
+  }
+
+  .dashboard-header form {
+    margin-top: 14px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    table-layout: auto;
+  }
+
+  th,
+  td {
+    min-width: 120px;
+  }
+}

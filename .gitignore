@@ -1,0 +1,47 @@
+# Local environment
+/.env
+/.env.*
+!/.env.example
+/.mise.local.toml
+
+# Bundler and local gems
+/.bundle
+/.gems
+/vendor/bundle
+
+# Rails runtime files
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids
+!/tmp/pids/.keep
+/storage/*
+!/storage/.keep
+/public/assets
+/public/packs
+/public/packs-test
+
+# Test and coverage output
+/coverage
+/test/reports
+
+# Local databases
+/db/*.sqlite3
+/db/*.sqlite3-*
+
+# Credentials and secrets
+/config/master.key
+/config/credentials/*.key
+
+# Editor and OS files
+.DS_Store
+/.idea
+/.vscode
+*.swp
+*.swo
+
+# Ruby tooling caches
+/.yardoc
+/doc/app
+/.ruby-lsp

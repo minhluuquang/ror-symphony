@@ -1,0 +1,223 @@
+<main class="dashboard">
+  <section class="dashboard-band">
+    <div class="dashboard-header">
+      <div>
+        <h1>ror-symphony</h1>
+        <p>
+          Orchestrator:
+          <strong><%= @run&.status || "missing" %></strong>
+          <% if @run&.last_heartbeat_at %>
+            <span>heartbeat <%= time_ago_in_words(@run.last_heartbeat_at) %> ago</span>
+          <% end %>
+        </p>
+      </div>
+      <%= button_to "Refresh now", dashboard_refresh_path, method: :post, class: "button" %>
+    </div>
+    <% if notice.present? %>
+      <p class="notice"><%= notice %></p>
+    <% end %>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Overview</h2>
+    <div class="metrics">
+      <span>Running <strong><%= @counts["running"].to_i %></strong></span>
+      <span>Retrying <strong><%= @counts["retrying"].to_i %></strong></span>
+      <span>Blocked <strong><%= @counts["blocked"].to_i %></strong></span>
+      <span>Completed <strong><%= @counts["completed"].to_i %></strong></span>
+      <span>Failed <strong><%= @counts["failed"].to_i %></strong></span>
+      <span>Released <strong><%= @counts["released"].to_i %></strong></span>
+      <span>Tokens <strong><%= number_with_delimiter(@token_totals[:total_tokens]) %></strong></span>
+    </div>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Blocked Sessions</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Issue</th>
+          <th>Session</th>
+          <th>Attempt</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @blocked_sessions.each do |session| %>
+          <tr>
+            <td><%= session.issue_identifier %></td>
+            <td><%= session.session_id %></td>
+            <td><%= session.attempt %></td>
+            <td><%= session.error.presence || session.last_event.dig("payload", "error") %></td>
+          </tr>
+        <% end %>
+        <% if @blocked_sessions.empty? %>
+          <tr><td colspan="4">None</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Retry Queue</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Identifier</th>
+          <th>Title</th>
+          <th>Tracker State</th>
+          <th>Runtime</th>
+          <th>Next Attempt</th>
+          <th>Due</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @retrying_issues.each do |issue| %>
+          <% retry_payload = issue.runtime_payload["retry"] || {} %>
+          <tr>
+            <td><%= issue.identifier %></td>
+            <td><%= issue.title %></td>
+            <td><%= issue.state %></td>
+            <td><%= issue.runtime_status %></td>
+            <td><%= retry_payload["attempt"] %></td>
+            <td><%= retry_payload["due_at"] %></td>
+          </tr>
+        <% end %>
+        <% if @retrying_issues.empty? %>
+          <tr><td colspan="6">None</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Issues</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Identifier</th>
+          <th>Title</th>
+          <th>Tracker State</th>
+          <th>Runtime</th>
+          <th>Runtime Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @issues.each do |issue| %>
+          <tr>
+            <td><%= issue.identifier %></td>
+            <td><%= issue.title %></td>
+            <td><%= issue.state %></td>
+            <td><%= issue.runtime_status %></td>
+            <td><%= truncate(issue.runtime_payload.to_json, length: 120) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Tokens And Limits</h2>
+    <div class="metrics">
+      <span>Input <strong><%= number_with_delimiter(@token_totals[:input_tokens]) %></strong></span>
+      <span>Output <strong><%= number_with_delimiter(@token_totals[:output_tokens]) %></strong></span>
+      <span>Total <strong><%= number_with_delimiter(@token_totals[:total_tokens]) %></strong></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Event</th>
+          <th>Snapshot</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @latest_rate_limit %>
+          <tr>
+            <td><%= @latest_rate_limit.occurred_at&.strftime("%H:%M:%S") %></td>
+            <td><%= @latest_rate_limit.event_type %></td>
+            <td><%= truncate(@latest_rate_limit.payload.to_json, length: 160) %></td>
+          </tr>
+        <% else %>
+          <tr><td colspan="3">No rate-limit events</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Latest Errors</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Issue</th>
+          <th>Event</th>
+          <th>Payload</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @latest_errors.each do |event| %>
+          <tr>
+            <td><%= event.occurred_at&.strftime("%H:%M:%S") %></td>
+            <td><%= event.issue_identifier %></td>
+            <td><%= event.event_type %></td>
+            <td><%= truncate(event.payload.to_json, length: 140) %></td>
+          </tr>
+        <% end %>
+        <% if @latest_errors.empty? %>
+          <tr><td colspan="4">None</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Commands</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Requested</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @commands.each do |command| %>
+          <tr>
+            <td><%= command.requested_at&.strftime("%H:%M:%S") %></td>
+            <td><%= command.command_type %></td>
+            <td><%= command.status %></td>
+            <td><%= command.error %></td>
+          </tr>
+        <% end %>
+        <% if @commands.empty? %>
+          <tr><td colspan="4">None</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="dashboard-band">
+    <h2>Latest Events</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Issue</th>
+          <th>Event</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @events.each do |event| %>
+          <tr>
+            <td><%= event.occurred_at&.strftime("%H:%M:%S") %></td>
+            <td><%= event.issue_identifier %></td>
+            <td><%= event.event_type %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+</main>
