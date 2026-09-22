@@ -58,4 +58,4 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "liquid", "~> 5.12"
+gem "liquid", "~> 5.14"
